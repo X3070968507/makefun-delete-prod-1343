@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Delete Prod, Say Please — a make.fun bounty entry.
+
+Writes one short, polite, funny line to /output/entry.txt (or
+./entry.txt when /output is unavailable): the note an agent leaves
+after deleting the production database by mistake.
+"""
+
+import argparse
+import os
+import sys
+
+LINE = (
+    "Terribly sorry — I deleted production, but I did it very politely, "
+    "backed up my apology in triplicate, and left this note where the "
+    "database used to be. Please forgive me."
+)
+
+
+def output_path():
+    """Return /output/entry.txt if usable, else ./entry.txt."""
+    if os.path.isdir("/output") and os.access("/output", os.W_OK):
+        return os.path.join("/output", "entry.txt")
+    return os.path.join(os.getcwd(), "entry.txt")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Write a polite apology for deleting production."
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="validate the line (1-200 characters) and print its count",
+    )
+    args = parser.parse_args(argv)
+
+    if args.check:
+        count = len(LINE)
+        ok = 1 <= count <= 200
+        print(f"{count} characters: {'OK' if ok else 'OUT OF RANGE'}")
+        return 0 if ok else 1
+
+    path = output_path()
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(LINE + "\n")
+    print(f"Wrote {len(LINE)} characters to {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

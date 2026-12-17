@@ -37,9 +37,18 @@ def main(argv=None):
 
     if args.check:
         count = len(LINE)
-        ok = 1 <= count <= 200
-        print(f"{count} characters: {'OK' if ok else 'OUT OF RANGE'}")
+        encoded = LINE.encode("utf-8")  # raises if not encodable
+        ok = 1 <= count <= 200 and "\n" not in LINE
+        print(
+            f"{count} characters, {len(encoded)} UTF-8 bytes, "
+            f"single line: {'OK' if ok else 'OUT OF RANGE'}"
+        )
+        print(LINE)
         return 0 if ok else 1
+
+    if not 1 <= len(LINE) <= 200:
+        print("error: line violates the 1-200 character gate", file=sys.stderr)
+        return 1
 
     path = output_path()
     with open(path, "w", encoding="utf-8") as fh:

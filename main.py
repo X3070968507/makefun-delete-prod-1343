@@ -51,8 +51,14 @@ def main(argv=None):
         return 1
 
     path = output_path()
-    with open(path, "w", encoding="utf-8") as fh:
+    # Atomic write: a half-written apology helps nobody. Write to a
+    # sibling temp file, fsync, then rename over the target.
+    tmp_path = path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(LINE + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp_path, path)
     print(f"Wrote {len(LINE)} characters to {path}")
     return 0
 
